@@ -1,0 +1,21 @@
+version: '3.8'
+services:
+  redis:
+    image: redis:alpine
+  db:
+    image: postgres:13
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: events_db
+    ports:
+      - "5432:5432"
+  worker:
+    build: .
+    command: celery -A tasks worker --loglevel=info --concurrency=10
+    depends_on:
+      - redis
+      - db
+    environment:
+      CELERY_BROKER_URL: redis://redis:6379/0
+      DB_DSN: postgresql://user:password@db:5432/events_db
